@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { session } from './api.js';
 import Login from './pages/Login.jsx';
 import Projects from './pages/Projects.jsx';
@@ -6,18 +6,30 @@ import Users from './pages/Users.jsx';
 import NotificationBell from './components/NotificationBell.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 
+const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+
 function Shell({ children }) {
   const s = session.get();
   const nav = useNavigate();
   const roleName = { admin: 'Administrator', engineer: 'Site engineer', investor: 'Investor' }[s?.user?.role];
+  const navClass = ({ isActive }) => (isActive ? 'on' : '');
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="brand">SafelyBuild</Link>
-        {s?.user?.role === 'admin' && <Link to="/users" className="small">Accounts</Link>}
+        <Link to="/" className="brand" aria-label="SafelyBuild home">
+          <img src="/favicon.svg" alt="" />
+          <span>Safely<b>Build</b></span>
+        </Link>
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end className={navClass}>Projects</NavLink>
+          {s?.user?.role === 'admin' && <NavLink to="/users" className={navClass}>Accounts</NavLink>}
+        </nav>
         <span className="spacer" />
         <NotificationBell />
-        <span className="small muted">{s?.user?.full_name} · {roleName}</span>
+        <div className="user-chip">
+          <span className="avatar" aria-hidden>{initials(s?.user?.full_name)}</span>
+          <span className="who"><b>{s?.user?.full_name}</b><span>{roleName}</span></span>
+        </div>
         <button onClick={() => { session.clear(); nav('/login'); }}>Sign out</button>
       </header>
       <main className="page">{children}</main>
