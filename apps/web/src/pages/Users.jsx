@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, session } from '../api.js';
+import { PageHead } from '../components.jsx';
 
 const ROLE = { admin: 'Administrator', engineer: 'Engineer (lead engineer)', investor: 'Investor' };
 
@@ -33,27 +34,29 @@ export default function Users() {
 
   return (
     <>
-      <Link to="/">← Projects</Link>
-      <h1 style={{ marginTop: 8 }}>Accounts</h1>
-      <p className="muted small">Administrators manage accounts and project access. They do not create projects: engineers do, and you are notified when they do.</p>
-      {error && <div className="err" role="alert">{error}</div>}
-      {note && <div className="ok" role="status">{note}</div>}
+      <Link to="/" className="back">← All projects</Link>
+      <PageHead eyebrow="Administration" title="Accounts" lede="Administrators manage accounts and project access. They do not create projects: engineers do, and you are notified when they do.">
+        {users && <span className="small muted">{users.length} account{users.length === 1 ? '' : 's'}</span>}
+      </PageHead>
+      {error && <div className="err" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
+      {note && <div className="ok" role="status" style={{ marginBottom: 12 }}>{note}</div>}
       <div className="card table-wrap">
         <table>
           <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>PEC no.</th><th /></tr></thead>
           <tbody>
             {(users ?? []).map((u) => (
               <tr key={u.id}>
-                <td>{u.full_name}{u.id === me.id && <span className="tiny"> (you)</span>}</td><td>{u.email}</td><td>{ROLE[u.role]}</td><td>{u.pec_number ?? '—'}</td>
-                <td>{u.id !== me.id && <button className="link err" onClick={() => remove(u)}>Delete</button>}</td>
+                <td><b style={{ fontWeight: 600 }}>{u.full_name}</b>{u.id === me.id && <span className="badge s-neutral" style={{ marginLeft: 8, padding: '1px 8px' }}>you</span>}</td><td className="muted">{u.email}</td><td>{ROLE[u.role]}</td><td>{u.pec_number ?? '—'}</td>
+                <td className="num">{u.id !== me.id && <button className="link err" onClick={() => remove(u)}>Delete</button>}</td>
               </tr>
             ))}
             {users === null && <tr><td colSpan={5} className="muted">Loading…</td></tr>}
           </tbody>
         </table>
       </div>
-      <form className="card" style={{ marginTop: 16 }} onSubmit={create}>
+      <form className="card" style={{ marginTop: 20 }} onSubmit={create}>
         <h2>Create an account</h2>
+        <p className="small muted">The person signs in with this email and the temporary password you set.</p>
         <div className="row">
           <label className="field">Full name<input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></label>
           <label className="field">Email<input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
@@ -62,7 +65,7 @@ export default function Users() {
           {form.role === 'engineer' && <label className="field">PEC number (optional)<input value={form.pec_number} onChange={(e) => setForm({ ...form, pec_number: e.target.value })} /></label>}
           <button className="primary" style={{ alignSelf: 'end' }}>Create</button>
         </div>
-        {formError && <div className="err" role="alert">{formError}</div>}
+        {formError && <div className="err" role="alert" style={{ marginTop: 12 }}>{formError}</div>}
       </form>
     </>
   );
