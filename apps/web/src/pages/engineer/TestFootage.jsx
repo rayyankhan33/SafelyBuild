@@ -78,7 +78,7 @@ export default function TestFootage({ pid }) {
 
   return (
     <div className="grid">
-      <div className="note" style={{ borderLeft: '4px solid var(--warning, #b45309)' }}>
+      <div className="note caution">
         <b>Temporary testing tool.</b> Footage uploaded here is analysed by the vision model so you can see what it finds. It is a sandbox:
         nothing found here becomes progress, spend, a hazard or a risk score, because the project's measurements come only from the fixed cameras.
         This tool will be removed.
@@ -89,19 +89,19 @@ export default function TestFootage({ pid }) {
         <div className="row" style={{ marginBottom: 12 }}>
           <input ref={fileRef} type="file" accept="video/*,image/jpeg,image/png,image/webp,image/bmp" onChange={(e) => setFile(e.target.files[0] ?? null)} />
         </div>
-        <label style={{ display: 'block', marginBottom: 12 }}>Model
+        <label className="field" style={{ marginBottom: 12, maxWidth: 520 }}>Model
           <select value={form.model} onChange={set('model')}>
             {(defaults?.models ?? ['yolo_world']).map((m) => <option key={m} value={m}>{m === 'yolo_world' ? 'YOLO-World (site objects: columns, sand, bags…)' : `${m} (defects, e.g. cracks)`}</option>)}
           </select>
         </label>
         <div className="row" style={{ alignItems: 'flex-start' }}>
-          <label style={{ flex: '1 1 140px' }}>Look at one frame every (seconds)
+          <label className="field" style={{ flex: '1 1 140px' }}>Look at one frame every (seconds)
             <input type="number" min="1" max="10" step="0.5" value={form.interval_s} onChange={set('interval_s')} />
           </label>
-          <label style={{ flex: '1 1 140px' }}>Minimum confidence
+          <label className="field" style={{ flex: '1 1 140px' }}>Minimum confidence
             <input type="number" min="0.01" max="0.9" step="0.01" value={form.conf} onChange={set('conf')} />
           </label>
-          <label style={{ flex: '1 1 140px' }}>Most frames to analyse
+          <label className="field" style={{ flex: '1 1 140px' }}>Most frames to analyse
             <input type="number" min="1" max="600" step="1" value={form.max_frames} onChange={set('max_frames')} />
           </label>
         </div>
@@ -112,12 +112,12 @@ export default function TestFootage({ pid }) {
           {defaults ? '' : ' (Loading defaults…)'}
         </p>
         {form.model === 'yolo_world' && (
-          <label>What to look for (one per line)
+          <label className="field">What to look for (one per line)
             <textarea rows={6} value={form.prompts} onChange={set('prompts')} style={{ width: '100%' }} />
           </label>
         )}
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn" disabled={busy || running || !file}>{busy ? 'Uploading…' : 'Start analysis'}</button>
+          <button className="primary" disabled={busy || running || !file}>{busy ? 'Uploading…' : 'Start analysis'}</button>
           {running && <span className="tiny">A run is already in progress for this project.</span>}
         </div>
         {error && <p className="err" role="alert">{error}</p>}
