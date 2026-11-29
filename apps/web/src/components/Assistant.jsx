@@ -101,7 +101,7 @@ export function BriefCard({ pid, staff }) {
         {staff && <button className="link small" onClick={writeNow} disabled={busy}>{busy ? 'Writing… (up to a minute)' : "Write today's brief"}</button>}
       </div>
       {err && <div className="err small">{err}</div>}
-      {!briefs && !err && <div className="small muted">Loading…</div>}
+      {!briefs && !err && <div className="skeleton" style={{ height: 64, marginTop: 8 }} role="status" aria-label="Loading briefs" />}
       {briefs && !latest && <div className="note">No brief yet. One is written automatically on days when alerts open or close{staff ? ', or press the button' : ''}.</div>}
       {latest && <Answer run={latest} staff={staff} />}
       {briefs?.length > 1 && (
@@ -152,16 +152,16 @@ export function Chat({ pid, staff }) {
       <div style={{ display: 'grid', gap: 12, margin: '8px 0' }}>
         {turns.map((t, i) => (
           <div key={i}>
-            <div className="small" style={{ fontWeight: 600 }}>You: {t.q}</div>
-            <div style={{ marginTop: 4, paddingLeft: 12, borderLeft: '3px solid var(--series-1)' }}>
-              {t.run ? <Answer run={t.run} staff={staff} /> : <span className="small muted">Looking at the project data…</span>}
+            <div className="chat-q"><span className="sr-only">You: </span>{t.q}</div>
+            <div className="chat-a">
+              {t.run ? <Answer run={t.run} staff={staff} /> : <span className="small muted row" style={{ gap: 8 }}><span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} aria-hidden />Looking at the project data…</span>}
             </div>
           </div>
         ))}
         <div ref={end} />
       </div>
       {!turns.length && (
-        <div className="row" style={{ flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+        <div className="chips">
           {SUGGEST[staff ? 'staff' : 'investor'].map((s) => <button key={s} className="link small" onClick={() => send(s)} disabled={busy}>{s}</button>)}
         </div>
       )}
@@ -179,7 +179,7 @@ export function AssistantPanel({ pid, role, status }) {
   const staff = role !== 'investor';
   return (
     <div style={{ display: 'grid', gap: 16 }}>
-      {status?.offline && <div className="note"><b>Offline demo mode.</b> No language model is configured on this server, so answers are a plain read-out of the dashboard. Set GEMINI_API_KEYS to enable the full assistant.</div>}
+      {status?.offline && <div className="note caution"><b>Offline demo mode.</b> No language model is configured on this server, so answers are a plain read-out of the dashboard. Set GEMINI_API_KEYS to enable the full assistant.</div>}
       <BriefCard pid={pid} staff={staff} />
       <Chat pid={pid} staff={staff} />
     </div>
@@ -235,7 +235,7 @@ export function AiActivity({ pid }) {
   const [open, setOpen] = useState(null);
   useEffect(() => { api('GET', `/projects/${pid}/agent/runs`).then(setData).catch((e) => setErr(e.message)); }, [pid]);
   if (err) return <div className="err">{err}</div>;
-  if (!data) return <p className="muted">Loading…</p>;
+  if (!data) return <div className="state" role="status"><div className="spinner" aria-hidden />Loading…</div>;
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <div className="card table-wrap">
