@@ -9,3 +9,5 @@ uvicorn==0.54.0
 scipy==1.18.1
 scikit-learn==1.9.1
 joblib==1.6.0
+# element gate for crack_cnn_gated (element_model.py)
+scikit-image==0.26.0
