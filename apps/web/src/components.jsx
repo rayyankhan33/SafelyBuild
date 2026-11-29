@@ -19,19 +19,55 @@ export function Kpi({ label, value, sub, badge, children }) {
   );
 }
 
+/** Full-width loading state for a page or panel. */
+export function Loading({ text = 'Loading…' }) {
+  return <div className="state" role="status" aria-live="polite"><div className="spinner" aria-hidden />{text}</div>;
+}
+
+/** Full-width error state with an optional action. */
+export function ErrorState({ message, children }) {
+  return (
+    <div className="card state error" role="alert">
+      <div className="icon" aria-hidden>!</div>
+      <h2>Something went wrong</h2>
+      <div>{message}</div>
+      {children}
+    </div>
+  );
+}
+
+/** Page title block: optional eyebrow, title, meta items and right-hand actions. */
+export function PageHead({ eyebrow, title, meta, lede, children }) {
+  return (
+    <div className="page-head">
+      <div style={{ minWidth: 0 }}>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h1>{title}</h1>
+        {meta?.length > 0 && <div className="meta">{meta.filter(Boolean).map((m, i) => <span key={i}>{m}</span>)}</div>}
+        {lede && <p className="lede">{lede}</p>}
+      </div>
+      {children && <div className="row">{children}</div>}
+    </div>
+  );
+}
+
 export function Alerts({ alerts, onAck }) {
   if (!alerts?.length) return <div className="note">No open warnings.</div>;
   const icon = { critical: '✕', warning: '!', info: 'i' };
-  return alerts.map((a) => (
-    <div key={a.id} className={`alert ${a.level}`} role="alert">
-      <b aria-hidden>{icon[a.level]}</b>
-      <div style={{ flex: 1 }}>
-        <div><span className="tiny" style={{ textTransform: 'uppercase' }}>{a.kind} · {a.level}</span></div>
-        <div>{a.message}</div>
-      </div>
-      {onAck && !a.acknowledged && <button className="link" onClick={() => onAck(a.id)}>Acknowledge</button>}
+  return (
+    <div className="alerts-list">
+      {alerts.map((a) => (
+        <div key={a.id} className={`alert ${a.level}`} role="alert">
+          <b aria-hidden>{icon[a.level]}</b>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="alert-kind">{a.kind} · {a.level}</div>
+            <div>{a.message}</div>
+          </div>
+          {onAck && !a.acknowledged && <button className="link small" style={{ alignSelf: 'center' }} onClick={() => onAck(a.id)}>Acknowledge</button>}
+        </div>
+      ))}
     </div>
-  ));
+  );
 }
 
 export function AuthImage({ mediaId, alt = '', children }) {
@@ -42,8 +78,8 @@ export function AuthImage({ mediaId, alt = '', children }) {
     fetchBlobUrl(`/media/${mediaId}/file`).then((u) => { url = u; if (!cancelled) setSrc(u); }).catch(() => setFailed(true));
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [mediaId]);
-  if (failed) return <div className="tiny" style={{ padding: 8 }}>Image unavailable</div>;
-  return src ? <>{<img src={src} alt={alt} />}{children}</> : <div className="tiny" style={{ padding: 8 }}>Loading…</div>;
+  if (failed) return <div className="tiny" style={{ padding: 10, display: 'grid', placeItems: 'center', height: '100%' }}>Image unavailable</div>;
+  return src ? <>{<img src={src} alt={alt} />}{children}</> : <div className="skeleton" style={{ width: '100%', minWidth: 240, height: '100%', minHeight: 120 }} role="status" aria-label="Loading image" />;
 }
 
 // ------------------------------------------------------------------ charts
