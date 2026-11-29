@@ -1,0 +1,164 @@
+{
+ "element": {
+  "n": 553,
+  "classes": {
+   "EARTHWORK": "197",
+   "ROOF_CLADDING": "55",
+   "RC_WALL": "46",
+   "CHANNEL": "45",
+   "EQUIPMENT": "44",
+   "PIPELINE": "39",
+   "MATERIAL": "38",
+   "BOUNDARY_WALL": "36",
+   "SLAB": "16",
+   "OTHER": "16",
+   "PLASTER_FINISH": "11",
+   "COLUMN": "10"
+  },
+  "majority": 0.3562386980108499,
+  "results": {
+   "logreg": {
+    "acc": 0.5189873417721519,
+    "macro_f1": 0.42342549767472365,
+    "acc_reviewed": 0.4896907216494845,
+    "n_rev": 388
+   },
+   "rf": {
+    "acc": 0.5479204339963833,
+    "macro_f1": 0.4265206163473308,
+    "acc_reviewed": 0.5283505154639175,
+    "n_rev": 388
+   },
+   "extratrees": {
+    "acc": 0.5316455696202531,
+    "macro_f1": 0.3752744086007836,
+    "acc_reviewed": 0.5,
+    "n_rev": 388
+   }
+  },
+  "best": "rf"
+ },
+ "stage_EARTHWORK": {
+  "n": 197,
+  "classes": {
+   "excavation": "100",
+   "graded": "82",
+   "none": "15"
+  },
+  "majority": 0.5076142131979695,
+  "results": {
+   "logreg": {
+    "acc": 0.6548223350253807,
+    "macro_f1": 0.5155407771353576,
+    "acc_reviewed": 0.6055045871559633,
+    "n_rev": 109
+   },
+   "rf": {
+    "acc": 0.649746192893401,
+    "macro_f1": 0.5218179757452114,
+    "acc_reviewed": 0.5871559633027523,
+    "n_rev": 109
+   },
+   "extratrees": {
+    "acc": 0.6598984771573604,
+    "macro_f1": 0.5217257195275771,
+    "acc_reviewed": 0.6146788990825688,
+    "n_rev": 109
+   }
+  },
+  "best": "rf"
+ },
+ "stage_CHANNEL": {
+  "n": 35,
+  "classes": {
+   "poured": "20",
+   "rebar": "15"
+  },
+  "majority": 0.5714285714285714,
+  "results": {
+   "logreg": {
+    "acc": 0.8,
+    "macro_f1": 0.7822222222222222,
+    "acc_reviewed": 0.7878787878787878,
+    "n_rev": 33
+   },
+   "rf": {
+    "acc": 0.7714285714285715,
+    "macro_f1": 0.7552447552447552,
+    "acc_reviewed": 0.7878787878787878,
+    "n_rev": 33
+   },
+   "extratrees": {
+    "acc": 0.8,
+    "macro_f1": 0.7733580018501387,
+    "acc_reviewed": 0.7878787878787878,
+    "n_rev": 33
+   }
+  },
+  "best": "logreg"
+ },
+ "stage_RC_WALL": {
+  "n": 40,
+  "classes": {
+   "formwork": "22",
+   "finished": "18"
+  },
+  "majority": 0.55,
+  "results": {
+   "logreg": {
+    "acc": 0.85,
+    "macro_f1": 0.8465473145780051,
+    "acc_reviewed": 0.8333333333333334,
+    "n_rev": 24
+   },
+   "rf": {
+    "acc": 0.875,
+    "macro_f1": 0.8742928975487115,
+    "acc_reviewed": 0.875,
+    "n_rev": 24
+   },
+   "extratrees": {
+    "acc": 0.825,
+    "macro_f1": 0.819471308833011,
+    "acc_reviewed": 0.75,
+    "n_rev": 24
+   }
+  },
+  "best": "rf"
+ },
+ "stage_ROOF_CLADDING": {
+  "n": 52,
+  "classes": {
+   "cladding": "42",
+   "finished": "10"
+  },
+  "majority": 0.8076923076923077,
+  "results": {
+   "logreg": {
+    "acc": 0.6730769230769231,
+    "macro_f1": 0.40229885057471265,
+    "acc_reviewed": 0.6730769230769231,
+    "n_rev": 52
+   },
+   "rf": {
+    "acc": 0.7692307692307693,
+    "macro_f1": 0.43478260869565216,
+    "acc_reviewed": 0.7692307692307693,
+    "n_rev": 52
+   },
+   "extratrees": {
+    "acc": 0.8076923076923077,
+    "macro_f1": 0.44680851063829785,
+    "acc_reviewed": 0.8076923076923077,
+    "n_rev": 52
+   }
+  },
+  "best": "extratrees"
+ },
+ "stage_BOUNDARY_WALL": {
+  "skipped": "single class",
+  "classes": {
+   "finished": "18"
+  }
+ }
+}
