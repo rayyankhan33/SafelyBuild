@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, dateText, session } from '../api.js';
-import { Alerts, Badge } from '../components.jsx';
+import { Alerts, Badge, ErrorState, Loading, PageHead } from '../components.jsx';
 import { Header as InvestorHeader } from './investor/Shared.jsx';
 import InvSummary from './investor/Summary.jsx';
 import InvBudget from './investor/Budget.jsx';
@@ -45,8 +45,9 @@ export default function ProjectPage() {
   }, [id]);
   useEffect(() => { reload(); }, [reload]);
 
-  if (error) return <><Link to="/">← Projects</Link><p className="err">{error}</p></>;
-  if (!data) return <p className="muted">Loading…</p>;
+  const back = <Link to="/" className="back">← All projects</Link>;
+  if (error) return <>{back}<ErrorState message={error}><button onClick={reload}>Try again</button></ErrorState></>;
+  if (!data) return <>{back}<Loading text="Loading project…" /></>;
 
   const nav = (
     <nav className="tabs" role="tablist">
@@ -57,8 +58,8 @@ export default function ProjectPage() {
   if (role === 'investor') {
     return (
       <>
-        <Link to="/">← Projects</Link>
-        <div style={{ marginTop: 8 }}><InvestorHeader data={data} /></div>
+        {back}
+        <InvestorHeader data={data} />
         {nav}
         {tab === 'summary' && <InvSummary data={data} go={setTab} pid={id} agent={agent} />}
         {tab === 'assistant' && <AssistantPanel pid={id} role={role} status={agent} />}
@@ -73,19 +74,16 @@ export default function ProjectPage() {
   const isEngineer = role === 'engineer';
   return (
     <>
-      <Link to="/">← Projects</Link>
-      {data.project.is_demo && <div className="note" style={{ margin: '8px 0' }}><b>Demo project.</b> Camera frames are synthetic drawings generated for demonstration, processed by the same pipeline as real frames.</div>}
-      <div className="row" style={{ justifyContent: 'space-between', margin: '8px 0 16px' }}>
-        <div>
-          <h1>{data.project.name}</h1>
-          <div className="muted small">{data.project.location} · started {dateText(data.project.start_date)} · status as of {dateText(data.as_of)}</div>
-        </div>
+      {back}
+      {data.project.is_demo && <div className="note demo" style={{ marginBottom: 16 }}><div><b>Demo project.</b> Camera frames are synthetic drawings generated for demonstration, processed by the same pipeline as real frames.</div></div>}
+      <PageHead eyebrow={role === 'admin' ? 'Administration' : 'Engineering workspace'} title={data.project.name}
+        meta={[data.project.location, `started ${dateText(data.project.start_date)}`, `status as of ${dateText(data.as_of)}`]}>
         {isEngineer && data.setup_complete && (
-          <div className="row"><Badge status={data.headline.budget.status} /><Badge status={data.headline.schedule.status} /><Badge status={data.headline.safety.status} /></div>
+          <><Badge status={data.headline.budget.status} /><Badge status={data.headline.schedule.status} /><Badge status={data.headline.safety.status} /></>
         )}
-      </div>
+      </PageHead>
       {isEngineer && data.alerts.some((a) => a.level !== 'info') && (
-        <div style={{ marginBottom: 12 }}><Alerts alerts={data.alerts} onAck={async (aid) => { await api('POST', `/projects/${id}/alerts/${aid}/ack`); reload(); }} /></div>
+        <div style={{ marginBottom: 16 }}><Alerts alerts={data.alerts} onAck={async (aid) => { await api('POST', `/projects/${id}/alerts/${aid}/ack`); reload(); }} /></div>
       )}
       {nav}
       {isEngineer && (
