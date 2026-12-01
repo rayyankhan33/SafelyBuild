@@ -54,8 +54,9 @@ def _gated(monkeypatch, non_concrete, n_findings):
                 for _ in range(n_findings)]
 
     monkeypatch.setattr(crack_cnn, "findings_for", fake_findings)
-    monkeypatch.setattr(element_model, "is_non_concrete",
-                        lambda img: (non_concrete, "EARTHWORK" if non_concrete else "RC_WALL", 0.8))
+    monkeypatch.setattr(element_model, "assess", lambda img: {
+        "predicted_element": "EARTHWORK" if non_concrete else "RC_WALL", "element_confidence": 0.8,
+        "p_concrete": 0.2 if non_concrete else 0.8, "rule": "binary", "non_concrete": non_concrete})
     return crack_cnn_gated.defects(png(frame()), "Medium", 0.15)
 
 
@@ -88,3 +89,27 @@ def test_backend_registered_as_defects_plugin():
 
 def test_gated_backend_is_not_active_by_default():
     assert registry.configured("defects") != "crack_cnn_gated"
+
+
+@needs_gate
+def test_binary_gate_weights_load_and_score_in_unit_interval():
+    if not element_model.GATE_WEIGHTS.is_file():
+        pytest.skip("models/concrete_gate.joblib missing")
+    p = element_model.p_concrete(frame())
+    assert 0.0 <= p <= 1.0
+    a = element_model.assess(frame())
+    assert a["rule"] == "binary" and a["non_concrete"] == (a["p_concrete"] < element_model.GATE_THRESHOLD)
+
+
+@needs_gate
+def test_assess_falls_back_to_element_rule_without_binary_weights(monkeypatch, tmp_path):
+    monkeypatch.setattr(element_model, "GATE_WEIGHTS", tmp_path / "missing.joblib")
+    a = element_model.assess(frame())
+    assert a["rule"] == "element" and a["p_concrete"] is None
+    assert a["non_concrete"] == (a["predicted_element"] in element_model.NON_CONCRETE)
+
+
+def test_gate_block_reports_rule_and_threshold(monkeypatch):
+    out = _gated(monkeypatch, True, 1)
+    assert out["gate"]["rule"] == "binary" and out["gate"]["threshold"] == element_model.GATE_THRESHOLD
+    assert out["gate"]["p_concrete"] == 0.2
