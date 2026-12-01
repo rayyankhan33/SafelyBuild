@@ -3,7 +3,7 @@ element_model.py - coarse "what is in this photo" classifier used to GATE other 
 
 A RandomForest (models/element_rf.joblib) over colour/texture features predicts one of the site element
 classes (EARTHWORK, EQUIPMENT, MATERIAL, OTHER, PIPELINE, CHANNEL, RC_WALL, BOUNDARY_WALL, SLAB, COLUMN,
-ROOF_CLADDING, PLASTER_FINISH). It is a weak baseline (about 55% accuracy over 12 classes, see
+ROOF_CLADDING, PLASTER_FINISH). It is a weak baseline (about 48% accuracy over 14 classes, see
 models/element_rf.json) and is only trusted for one decision: "is this a non-concrete scene?" - used by the
 crack_cnn_gated backend to suppress crack alarms on soil, machinery and material piles.
 

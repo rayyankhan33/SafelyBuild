@@ -6,7 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score,f1_score
 F=pickle.load(open("ckpt/features.pkl","rb"))
-rows=[x for x in csv.DictReader(open("/mnt/user-data/uploads/Downloads/SafelyBuild_annotations/annotations_v7.csv",encoding="utf-8")) if x["row_type"]=="primary" and x["photo_id"] in F and x["final_quality"]!="X"]
+rows=[x for x in csv.DictReader(open("/mnt/user-data/uploads/Downloads/SafelyBuild_annotations/annotations_v9.csv",encoding="utf-8")) if x["row_type"]=="primary" and x["photo_id"] in F and x["final_quality"]!="X"]
 orig={}
 for _,r in pd.read_csv("/home/claude/ann/annotations.csv").iterrows(): orig[f"A-{int(r['id']):03d}"]=str(r["file"])
 for _,r in pd.read_csv("/home/claude/annotations_newsets.csv").iterrows(): orig[f"B-{int(r['id']):03d}"]=str(r["file"])
