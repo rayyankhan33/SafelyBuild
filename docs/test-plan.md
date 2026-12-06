@@ -90,5 +90,5 @@ Real findings, kept as evidence of failure-case discussion. Items 7-12 are from 
 - The synthetic frames are nearly noise-free; real noise will be larger and the 2 % stock deadband will need re-tuning.
 - The pretrained YOLO-World backend runs (smoke-tested on the 4 sample photos, opt-in test `RUN_YOLO_TESTS=1`) but found nothing useful with the current prompts (see model-integration.md section 5); no accuracy has been measured and it is not active.
 - No automated browser (UI) tests; the front end is verified manually.
-- Docker files exist but were not run.
+- Docker: the compose stack (db, inference, api, web) was built and run by hand on 6 Dec 2026 (health checks, demo seed, login and project list through the web container, data kept across `down`/`up`). There is no automated container test yet.
 - Camera tampering other than silence (lens covered, camera turned away) is not detected.

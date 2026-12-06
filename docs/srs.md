@@ -126,7 +126,7 @@ The team decided on 2026-10-13 that the system must cover total cost, lock incep
 | NFR-07 Accessibility | Status never by colour alone (icon + label); chart data as tables; light and dark themes; phone-width layouts | Manual review |
 | NFR-08 Performance | Engineer dashboard 87-434 ms over 270 frames / 36 days (10 requests); stage analysis 12 ms and stock analysis 45 ms per frame (classical backend) | Measured 2026-10-12 |
 | NFR-09 Measurement quality | Documented, measured error of image-derived numbers. On synthetic frames: work done -1.0 %, spend -1.6 % vs simulated truth; stock estimates read up to about 5 % low per material (consistent bias). **On real footage: unmeasured** | Seed fidelity report; evaluate.py |
-| NFR-10 Portability | Runs on Windows without Docker or an installed database; Docker files provided but untested | README quick start |
+| NFR-10 Portability | Runs on Windows without Docker or an installed database; also runs as four containers with Docker Compose (verified 6 Dec 2026) | README quick start; docs/docker.md |
 
 ## 5. Known limitations (stated, not hidden)
 
