@@ -1,0 +1,8 @@
+{
+ "model": "ExtraTrees(400, class_weight=balanced) on the same colour/texture features as element_rf; binary: 1 = concrete/structure scene, 0 = EARTHWORK, EQUIPMENT, MATERIAL or OTHER",
+ "trained_on": "559 labelled Gilgit-site photos/video frames (annotations_v9): 284 concrete, 275 non-concrete",
+ "threshold": "suppress crack alarms when P(concrete) < 0.5",
+ "validation": "5-fold CV grouped by capture date, 3 seeds: accuracy 73.7% (majority 50.8%), AUC 0.82",
+ "gate_result": "crack_cnn false alarms 10.2% -> 5.4% on 538 non-crack photos at threshold 0.5 (3.0% at 0.6, but one flagged real crack is lost at 0.7); both real cracks that crack_cnn flags are kept (see ml/baseline_training/GATE_REPORT.md)",
+ "limits": "threshold chosen on only 2 flagged real cracks; one site; no unseen test set; fully grown trees give 0/1 scores on photos it was trained on, so only the out-of-fold numbers are meaningful"
+}

@@ -1,0 +1,148 @@
+{
+ "binary": {
+  "logreg": {
+   "acc": 0.7221228384019082,
+   "acc_sd": 0.009390587804426738,
+   "auc": 0.7669227486128896
+  },
+  "rf": {
+   "acc": 0.7233154442456767,
+   "acc_sd": 0.006081120469401059,
+   "auc": 0.8194899701237731
+  },
+  "extratrees": {
+   "acc": 0.737030411449016,
+   "acc_sd": 0.002529899038234481,
+   "auc": 0.8229193341869397
+  },
+  "best": "extratrees"
+ },
+ "gate_sweep": [
+  {
+   "thr": 0.2,
+   "false_alarms": 41,
+   "fa_rate": 0.0762081784386617,
+   "cracks_kept": 2,
+   "cracks_lost": 0
+  },
+  {
+   "thr": 0.3,
+   "false_alarms": 37,
+   "fa_rate": 0.0687732342007435,
+   "cracks_kept": 2,
+   "cracks_lost": 0
+  },
+  {
+   "thr": 0.4,
+   "false_alarms": 32,
+   "fa_rate": 0.05947955390334572,
+   "cracks_kept": 2,
+   "cracks_lost": 0
+  },
+  {
+   "thr": 0.5,
+   "false_alarms": 29,
+   "fa_rate": 0.05390334572490706,
+   "cracks_kept": 2,
+   "cracks_lost": 0
+  },
+  {
+   "thr": 0.6,
+   "false_alarms": 16,
+   "fa_rate": 0.02973977695167286,
+   "cracks_kept": 2,
+   "cracks_lost": 0
+  },
+  {
+   "thr": 0.7,
+   "false_alarms": 8,
+   "fa_rate": 0.01486988847583643,
+   "cracks_kept": 1,
+   "cracks_lost": 1
+  }
+ ],
+ "merged": {
+  "A: EQUIPMENT+MATERIAL+OTHER -> NON_STRUCTURAL": {
+   "classes": 12,
+   "n": 552,
+   "majority": 0.322463768115942,
+   "best": "rf",
+   "acc": 0.5169082125603864,
+   "macro_f1": 0.38601240356944083
+  },
+  "B: A + RC_WALL+BOUNDARY_WALL+PLASTER_FINISH -> WALL": {
+   "classes": 10,
+   "n": 552,
+   "majority": 0.322463768115942,
+   "best": "rf",
+   "acc": 0.5730676328502416,
+   "macro_f1": 0.4230985679325124
+  }
+ },
+ "stage_pooled": {
+  "images only": {
+   "model": "extratrees",
+   "acc": 0.5123595505617977,
+   "per_element": {
+    "EARTHWORK": {
+     "n": 178,
+     "acc": 0.5898876404494382,
+     "majority": 0.48314606741573035
+    },
+    "CHANNEL": {
+     "n": 45,
+     "acc": 0.5111111111111111,
+     "majority": 0.4444444444444444
+    },
+    "RC_WALL": {
+     "n": 39,
+     "acc": 0.4358974358974359,
+     "majority": 0.46153846153846156
+    },
+    "BOUNDARY_WALL": {
+     "n": 36,
+     "acc": 0.3333333333333333,
+     "majority": 0.5
+    },
+    "ROOF_CLADDING": {
+     "n": 53,
+     "acc": 0.5849056603773585,
+     "majority": 0.7924528301886793
+    }
+   },
+   "n": 445
+  },
+  "images + element (true element as input)": {
+   "model": "extratrees",
+   "acc": 0.6434456928838951,
+   "per_element": {
+    "EARTHWORK": {
+     "n": 178,
+     "acc": 0.6292134831460674,
+     "majority": 0.48314606741573035
+    },
+    "CHANNEL": {
+     "n": 45,
+     "acc": 0.5777777777777777,
+     "majority": 0.4444444444444444
+    },
+    "RC_WALL": {
+     "n": 39,
+     "acc": 0.8717948717948718,
+     "majority": 0.46153846153846156
+    },
+    "BOUNDARY_WALL": {
+     "n": 36,
+     "acc": 0.5555555555555556,
+     "majority": 0.5
+    },
+    "ROOF_CLADDING": {
+     "n": 53,
+     "acc": 0.7547169811320755,
+     "majority": 0.7924528301886793
+    }
+   },
+   "n": 445
+  }
+ }
+}

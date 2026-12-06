@@ -3,7 +3,7 @@ element_model.py - coarse "what is in this photo" classifier used to GATE other 
 
 A RandomForest (models/element_rf.joblib) over colour/texture features predicts one of the site element
 classes (EARTHWORK, EQUIPMENT, MATERIAL, OTHER, PIPELINE, CHANNEL, RC_WALL, BOUNDARY_WALL, SLAB, COLUMN,
-ROOF_CLADDING, PLASTER_FINISH). It is a weak baseline (about 55% accuracy over 12 classes, see
+ROOF_CLADDING, PLASTER_FINISH). It is a weak baseline (about 48% accuracy over 14 classes, see
 models/element_rf.json) and is only trusted for one decision: "is this a non-concrete scene?" - used by the
 crack_cnn_gated backend to suppress crack alarms on soil, machinery and material piles.
 
@@ -25,9 +25,12 @@ HERE = Path(__file__).parent
 WEIGHTS = HERE / "models" / "element_rf.joblib"
 META = HERE / "models" / "element_rf.json"
 NON_CONCRETE = frozenset({"EARTHWORK", "EQUIPMENT", "MATERIAL", "OTHER"})
+GATE_WEIGHTS = HERE / "models" / "concrete_gate.joblib"
+GATE_THRESHOLD = 0.5  # suppress when P(concrete scene) < this; 0.5 chosen on out-of-fold data, see GATE_REPORT.md
 
 _lock = threading.Lock()
 _model = None
+_gate = None
 
 
 def is_available() -> bool:
@@ -79,9 +82,37 @@ def predict(img: np.ndarray) -> Tuple[str, float]:
     return str(m.classes_[i]), float(p[i])
 
 
+def _get_gate():
+    global _gate
+    with _lock:
+        if _gate is None:
+            import joblib
+            _gate = joblib.load(GATE_WEIGHTS)["model"]
+        return _gate
+
+
+def p_concrete(img: np.ndarray) -> float:
+    """Probability that the frame shows a concrete/structure scene (binary model, models/concrete_gate.joblib)."""
+    g = _get_gate()
+    p = g.predict_proba([features(img)])[0]
+    return float(p[list(g.classes_).index(1)])
+
+
 def is_non_concrete(img: np.ndarray) -> Tuple[bool, str, float]:
     element, prob = predict(img)
     return element in NON_CONCRETE, element, prob
+
+
+def assess(img: np.ndarray) -> dict:
+    """Scene assessment used by the crack gate. Uses the binary concrete model when its weights exist
+    (rule "binary"), otherwise falls back to the 14-class element rule (rule "element")."""
+    element, prob = predict(img)
+    out = {"predicted_element": element, "element_confidence": prob, "p_concrete": None, "rule": "element",
+           "non_concrete": element in NON_CONCRETE}
+    if GATE_WEIGHTS.is_file():
+        pc = p_concrete(img)
+        out.update(p_concrete=pc, rule="binary", non_concrete=pc < GATE_THRESHOLD)
+    return out
 
 
 def metadata() -> dict:

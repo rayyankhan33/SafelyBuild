@@ -2,10 +2,12 @@
  "model": "RandomForest(300, class_weight=balanced) on colour/texture features",
  "classes": [
   "BOUNDARY_WALL",
+  "CHAMBER",
   "CHANNEL",
   "COLUMN",
   "EARTHWORK",
   "EQUIPMENT",
+  "FOOTING",
   "MATERIAL",
   "OTHER",
   "PIPELINE",
@@ -14,9 +16,9 @@
   "ROOF_CLADDING",
   "SLAB"
  ],
- "trained_on": "570 labelled Gilgit-site photos/video frames (annotations_v7, reviewed + defaults), element labels",
+ "trained_on": "552 labelled Gilgit-site photos/video frames (annotations_v9, all reviewed), element labels, classes with >= 8 photos",
  "sklearn": "1.9.1",
- "validation": "5-fold CV grouped by capture date: accuracy 54.8%, macro-F1 0.43 (majority baseline 35.6%)",
- "gate_result": "crack_cnn false alarms 10.6% -> 5.1% on 549 non-crack photos; 2 of 3 concrete cracks still caught (see training/GATE_REPORT.md)",
- "limits": "weak classifier; reliable only for coarse non-concrete vs concrete scenes; rare classes (FOOTING, CHAMBER, STEEL_FRAME, COLUMN) not learned"
+ "validation": "5-fold CV grouped by capture date: accuracy 48.0%, macro-F1 0.34 (majority baseline 32.2%); v7 labels gave 54.8% on 12 classes",
+ "gate_result": "crack_cnn false alarms 10.2% -> 5.8% on 538 non-crack photos; 2 of 3 concrete cracks still caught (see ml/baseline_training/GATE_REPORT.md)",
+ "limits": "weak classifier; reliable only for coarse non-concrete vs concrete scenes; FOOTING, CHAMBER, COLUMN, MATERIAL, OTHER are mostly misclassified; STEEL_FRAME and BEAM not learned"
 }
