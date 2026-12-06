@@ -192,7 +192,7 @@ REST API, PostgreSQL schema (30 tables), JWT authentication, role-based access (
 - **Database:** PostgreSQL (relational data, JSONB for raw model output and snapshots).
 - **Computer vision and ML:** Python, FastAPI, OpenCV; PyTorch and a pretrained zero-shot detector as optional backends; trained models supplied as plug-ins.
 - **Reference standards:** ACI 211.1, ACI 318, ACI 224R, ACI 201.1R, ACI 309R, ISO 31000, IEC 31010, ISO 45001, HSE R2P2, OSHA 29 CFR 1926, ANSI/EIA-748, PMBOK earned value [numbers to be verified against licensed copies].
-- **Deployment:** Docker (written, not yet tested); cloud hosting [planned, e.g. AWS, as in the original proposal].
+- **Deployment:** Docker Compose (four containers, run and checked on 6 Dec 2026); cloud hosting [planned, e.g. AWS, as in the original proposal].
 - **Development tooling:** Visual Studio Code, Git, Claude Code (disclosed in docs/tool-disclosure.md).
 - **Datasets:** SDNET2018 and CODEBRIM (from the original proposal) for defect work; **real labelled site frames for stage and stock are to be collected in Sprint 2** [source, permissions and labelling plan to be written].
 

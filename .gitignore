@@ -37,3 +37,4 @@ weights/
 services/inference/data/
 services/inference/runs/
 apps/web/ui-tests/.build/
+.env.docker

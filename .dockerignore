@@ -1,0 +1,17 @@
+# Build context for the API and web images is the repository root: send only what they need.
+**/node_modules
+**/dist
+.git
+.worktrees
+.env
+.env.*
+!.env.example
+.pgdata
+storage
+.test-storage
+temp_uploads
+services
+ml
+docs
+scripts
+**/*.log
