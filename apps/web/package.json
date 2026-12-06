@@ -3,12 +3,16 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+ "scripts": { "test:ui": "node --test ui-tests/ui.test.mjs", "dev": "vite", "build": "vite build", "preview": "vite preview" },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2",
     "recharts": "^2.13.0"
   },
-  "devDependencies": { "@vitejs/plugin-react": "^4.3.3", "vite": "^5.4.10" }
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.3",
+    "playwright": "^1.65.2",
+    "vite": "^5.4.10"
+  }
 }
