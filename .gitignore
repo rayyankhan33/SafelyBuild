@@ -37,3 +37,7 @@ weights/
 services/inference/data/
 services/inference/runs/
 .env.docker
+
+# Playwright output (e2e/)
+e2e/report/
+e2e/test-output/

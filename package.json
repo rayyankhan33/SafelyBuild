@@ -18,7 +18,9 @@
     "web": "npm run dev -w apps/web",
     "test": "npm test -w apps/api",
     "test:all": "node scripts/run-tests.mjs",
-    "test:inference": "services/inference/.venv/Scripts/python -m pytest services/inference/tests -q"
+    "test:inference": "services/inference/.venv/Scripts/python -m pytest services/inference/tests -q",
+    "test:e2e": "playwright test -c e2e",
+    "test:docker": "bash scripts/docker-smoke.sh"
   },
-  "devDependencies": { "embedded-postgres": "^18.4.0-beta.17" }
+  "devDependencies": { "@playwright/test": "^1.65.2", "embedded-postgres": "^18.4.0-beta.17" }
 }

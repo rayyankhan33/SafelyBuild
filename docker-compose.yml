@@ -59,7 +59,7 @@ services:
       - frames:/data
     # Published on this machine only, for checks such as curl localhost:4000/api/health.
     # Users reach the API through the web container.
-    ports: ["127.0.0.1:4000:4000"]
+    ports: ["127.0.0.1:${API_PORT:-4000}:4000"]
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }

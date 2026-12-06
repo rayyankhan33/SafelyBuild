@@ -5,3 +5,4 @@ Dockerfile text eol=lf
 docker-compose.yml text eol=lf
 .env.docker.example text eol=lf
 apps/web/nginx.conf text eol=lf
+scripts/*.sh text eol=lf
