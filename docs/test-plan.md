@@ -1,6 +1,6 @@
 # Test plan and early validation
 
-Results of the latest full run are generated into [test-results.md](test-results.md) by `npm run test:all` (needs PostgreSQL: `npm run dev` or `npm run db:start`). Counts below were true on 2026-10-15; re-run before quoting them.
+Results of the latest full run are generated into [test-results.md](test-results.md) by `npm run test:all` (needs PostgreSQL: `npm run dev` or `npm run db:start`). Counts in the first table were true on 2026-10-15 for the backend levels and 2026-12-06 for the UI, end-to-end and container levels; re-run before quoting them. Latest backend run (2026-12-06): 248 Node + 235 Python passed, 1 opt-in skipped.
 
 ## 1. Strategy
 
@@ -10,7 +10,12 @@ Results of the latest full run are generated into [test-results.md](test-results
 | Integration (API + real PostgreSQL + fake inference server) | Node test runner, `fetch` | Auth, RBAC, accounts and notifications, no human path to evidence, cameras, ingest security, measurement, failures, multi-day hazards and evidence health, audit | 61 |
 | Schema / design consistency | Node test runner | ER diagram equals live schema, migrations repeatable, constraints hold (cameras, replay, manual hazards, ratings, dates, money) | 14 |
 | Inference service | pytest + FastAPI TestClient | Detection on real sample photos, stage and stock on synthetic scenes, HTTP errors, plugin registry, evaluation harness; crack model (stub-model logic, CCTV temporal confirmation, registry integration, real-model checks on held-out SDNET patches) | 106 (including parametrised cases) |
-| Manual / demo | Browser | UI behaviour, both roles, failure demo | section 4 |
+| UI component (mocked API) | Playwright + Node test runner (`apps/web/ui-tests`, `npm run test:ui`) | Real React components in Chromium with recorded API answers: badges, alerts, chart tables, photo grid, investor pages, sign-in and routing, AI assistant screens, 375 px layout, dark theme, accessibility basics, keyboard (TC-UI) | 76 |
+| End-to-end UI (Hadi) | Playwright (`apps/web/ui-tests/e2e.*.mjs`) | Real app with demo data: every tab for all three roles, administrator and engineer workflows, the engineer's full set-up of a new project, on-screen figures against the API, quality checks in Chromium, Firefox and WebKit (TC-UI-E2E) | 99 |
+| End-to-end through the deployed stack | Playwright (`e2e/`, `npm run test:e2e`) | Three workspaces, roles, camera install with one-time key, evidence integrity over HTTP (replay 409, stale clock 422, wrong key and user session 401, no human evidence routes 404), phone width, themes (TC-E2E) | 33 |
+| Containers | `scripts/docker-smoke.sh` (`npm run test:docker`) | Four containers healthy, nginx proxy and SPA routes, ports not published, non-root, demo seed through the real pipeline, data kept across down/up, then the TC-E2E suite against the web container (TC-DOCKER) | 17 checks |
+| Continuous integration | GitHub Actions (`.github/workflows/ci.yml`) | API tests on PostgreSQL 18, pytest, Docker build + smoke + TC-E2E on every push and pull request | - |
+| Manual / demo | Browser | Failure and silence demos, AI assistant with the live model | section 4 |
 
 Total automated: **261** (155 Node + 106 Python). On a machine with the optional YOLO weights installed, 2 "backend unavailable" tests skip and 1 opt-in YOLO test is skipped unless `RUN_YOLO_TESTS=1` (3 skipped, 258 run). Integration tests use a separate database (`safelybuild_test`) wiped each run. The inference server is faked in Node so failure modes can be forced; the real Python service is tested separately and used in the demo.
 
@@ -89,6 +94,8 @@ Real findings, kept as evidence of failure-case discussion. Items 7-12 are from 
 - **No real site footage has been processed.** Accuracy on real images is unmeasured for every backend. The synthetic fidelity numbers show the pipeline logic is sound, not that the vision is accurate on real sites. The evaluation harness exists to measure this as soon as labelled real photos are available.
 - The synthetic frames are nearly noise-free; real noise will be larger and the 2 % stock deadband will need re-tuning.
 - The pretrained YOLO-World backend runs (smoke-tested on the 4 sample photos, opt-in test `RUN_YOLO_TESTS=1`) but found nothing useful with the current prompts (see model-integration.md section 5); no accuracy has been measured and it is not active.
-- No automated browser (UI) tests; the front end is verified manually.
-- Docker: the compose stack (db, inference, api, web) was built and run by hand on 6 Dec 2026 (health checks, demo seed, login and project list through the web container, data kept across `down`/`up`). There is no automated container test yet.
+- UI tests: 175 by Hadi (76 component tests with a mocked API, 99 end-to-end) plus 33 end-to-end tests through the Docker stack. Accessibility checks are mechanical (names, labels, landmarks, headings, contrast floor 3:1, keyboard): no full WCAG audit and no screen reader. The AI assistant screens are tested with mocked answers, not the live model. Hadi's new-project test leaves one extra project per run (`npm run db:seed` resets).
+- Known issue: after an expired sign-in (401), `Projects.jsx` and `ProjectPage.jsx` read `session.get().user.role` without a null check and log a console error before navigating to the login page.
+- On an 8 GB Windows laptop with WSL/Docker running, `test_yard.py::test_dataset_writer_makes_yolo_segmentation_files` can fail with a numpy out-of-memory error; it passes with Docker stopped.
+- Docker: the automated container test (`npm run test:docker`) passed 17/17 on 6 Dec 2026; HTTPS and a cloud host are not yet set up.
 - Camera tampering other than silence (lens covered, camera turned away) is not detected.
