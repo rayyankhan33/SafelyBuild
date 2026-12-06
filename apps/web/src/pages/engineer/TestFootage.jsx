@@ -87,7 +87,7 @@ export default function TestFootage({ pid }) {
       <form className="card" onSubmit={start}>
         <h2>Analyse footage</h2>
         <div className="row" style={{ marginBottom: 12 }}>
-          <input ref={fileRef} type="file" accept="video/*,image/jpeg,image/png,image/webp,image/bmp" onChange={(e) => setFile(e.target.files[0] ?? null)} />
+          <input ref={fileRef} aria-label="Video or image to analyse" type="file" accept="video/*,image/jpeg,image/png,image/webp,image/bmp" onChange={(e) => setFile(e.target.files[0] ?? null)} />
         </div>
         <label className="field" style={{ marginBottom: 12, maxWidth: 520 }}>Model
           <select value={form.model} onChange={set('model')}>

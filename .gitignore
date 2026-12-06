@@ -36,6 +36,7 @@ weights/
 # synthetic yard dataset and training runs are regenerable (synth/yard.py, train_yard.py)
 services/inference/data/
 services/inference/runs/
+apps/web/ui-tests/.build/
 .env.docker
 
 # Playwright output (e2e/)

@@ -19,6 +19,7 @@
     "test": "npm test -w apps/api",
     "test:all": "node scripts/run-tests.mjs",
     "test:inference": "services/inference/.venv/Scripts/python -m pytest services/inference/tests -q",
+    "test:ui": "npm run test:ui -w apps/web",
     "test:e2e": "playwright test -c e2e",
     "test:docker": "bash scripts/docker-smoke.sh"
   },
