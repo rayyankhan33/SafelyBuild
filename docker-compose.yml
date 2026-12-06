@@ -1,32 +1,97 @@
-# NOT YET TESTED (Docker was unavailable on the development machine).
-# Start: docker compose up --build   (set JWT_SECRET in your shell or an .env file first)
+# SafelyBuild in containers: PostgreSQL, the image-analysis service, the API and the web app.
+#
+#   cp .env.docker.example .env.docker      # then set JWT_SECRET (and the optional values)
+#   docker compose --env-file .env.docker up -d --build
+#   open http://localhost:8080
+#
+# Demo data (synthetic frames through the real pipeline, about a minute):
+#   docker compose --env-file .env.docker --profile demo run --rm seed
+#   docker compose --env-file .env.docker --profile demo stop inference-demo
+#
+# Full guide: docs/docker.md
+name: safelybuild
+
 services:
   db:
-    image: postgres:17
+    image: postgres:18
+    restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: safelybuild
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d safelybuild"]
       interval: 5s
-      retries: 10
+      timeout: 5s
+      retries: 20
+
   inference:
     build: { context: services/inference }
-    environment:
-      MATERIAL_PROVIDER: none
-    ports: ["8000:8000"]
+    image: safelybuild-inference
+    restart: unless-stopped
+    environment: &inference-env
+      BACKEND_STAGE: ${BACKEND_STAGE:-}
+      BACKEND_INVENTORY: ${BACKEND_INVENTORY:-}
+      BACKEND_DEFECTS: ${BACKEND_DEFECTS:-}
+      MAX_TEST_UPLOAD_MB: ${MAX_TEST_UPLOAD_MB:-300}
+
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
-    environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/safelybuild
+    image: safelybuild-api
+    restart: unless-stopped
+    environment: &api-env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/safelybuild
       INFERENCE_URL: http://inference:8000
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env.docker}
+      SITE_UTC_OFFSET_HOURS: ${SITE_UTC_OFFSET_HOURS:-5}
+      MAX_TEST_UPLOAD_MB: ${MAX_TEST_UPLOAD_MB:-300}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      AGENT_ENABLED: ${AGENT_ENABLED:-0}
+      AGENT_PROVIDER: ${AGENT_PROVIDER:-}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     depends_on:
       db: { condition: service_healthy }
-      inference: { condition: service_started }
-    volumes: [photos:/data]
-    ports: ["4000:4000"]
+      inference: { condition: service_healthy }
+    volumes:
+      - frames:/data
+    # Published on this machine only, for checks such as curl localhost:4000/api/health.
+    # Users reach the API through the web container.
+    ports: ["127.0.0.1:4000:4000"]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: safelybuild-web
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["${WEB_PORT:-8080}:80"]
+
+  # One-off demo data builder: docker compose --env-file .env.docker --profile demo run --rm seed
+  # The seed renders synthetic frames, which only the demo inference container below serves.
+  # The main inference service never does, so it cannot be fed synthetic frames on a real site.
+  inference-demo:
+    profiles: [demo]
+    image: safelybuild-inference
+    environment:
+      <<: *inference-env
+      ENABLE_DEMO_FRAMES: "1"
+
+  seed:
+    profiles: [demo]
+    image: safelybuild-api
+    environment:
+      <<: *api-env
+      INFERENCE_URL: http://inference-demo:8000
+    command: ["node", "src/db/seed.js"]
+    depends_on:
+      db: { condition: service_healthy }
+      inference-demo: { condition: service_healthy }
+    volumes:
+      - frames:/data
+
 volumes:
   pgdata:
-  photos:
+  frames:

@@ -30,6 +30,8 @@ npm run test:all        # 472 tests (database must be running), writes docs/test
 
 Demo logins and what to check in each view: [docs/demo-accounts.md](docs/demo-accounts.md).
 
+**Docker** (alternative to the steps above): `cp .env.docker.example .env.docker`, set `JWT_SECRET`, then `docker compose --env-file .env.docker up -d --build` and open http://localhost:8080. Demo data and other commands: [docs/docker.md](docs/docker.md).
+
 **AI assistant** (off by default): put `AGENT_ENABLED=1` and `GEMINI_API_KEYS=key1,key2` in `.env` (git-ignored) and restart. Without keys it runs in a labelled offline demo mode. Project figures are then sent to Google; see [docs/assistant.md](docs/assistant.md) section 4.
 
 **Completion forecast model** (already trained; retrain with `cd services/inference && .venv/Scripts/python train_schedule.py`): see [docs/schedule-forecast.md](docs/schedule-forecast.md).

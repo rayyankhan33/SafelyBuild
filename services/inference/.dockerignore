@@ -1,0 +1,16 @@
+# Keep the inference image small: no virtual env, tests, training code, datasets or run output.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+training/
+data/
+runs/
+weights/
+*.pt
+poc_streamlit_app.py
+requirements-*.txt
+Dockerfile
+.dockerignore
