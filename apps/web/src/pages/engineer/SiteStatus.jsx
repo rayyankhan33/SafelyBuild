@@ -24,8 +24,9 @@ export default function SiteStatus({ pid, reload }) {
       await api('PUT', `/projects/${pid}/site-status/${date}`, {
         crews: Number(crews), equipment: equipment.filter((x) => x.type.trim()).map((x) => ({ type: x.type.trim(), count: Number(x.count) })),
       });
+      await load().catch(() => {}); // refresh "Recent entries" first, so "Saved" appears together with the new row
       setMsg({ type: 'ok', text: `Saved for ${dateText(date)}.` });
-      load(); reload();
+      reload();
     } catch (err) {
       setMsg({ type: 'err', text: err.details?.length ? `${err.message}: ${err.details.map((d) => d.message).join('; ')}` : err.message });
     }

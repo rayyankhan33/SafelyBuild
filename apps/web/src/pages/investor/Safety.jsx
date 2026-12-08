@@ -12,9 +12,9 @@ export default function Safety({ data }) {
   return (
     <>
       <div className="grid cols-3">
-        <Kpi label="Overall" value={<Badge status={sf.status} />} sub={sf.text} />
-        <Kpi label="Open issues" value={items.open.length} sub={items.open.length ? 'Raised automatically from site cameras.' : 'None found by the cameras.'} />
-        <Kpi label="Cleared issues" value={items.closed_count} sub={`An issue clears only after the camera sees the area clean on ${items.clean_days_to_close} inspection days in a row.`} />
+        <Kpi icon="safety" label="Overall" value={<Badge status={sf.status} />} sub={sf.text} />
+        <Kpi icon="risk" label="Open issues" value={items.open.length} sub={items.open.length ? 'Raised automatically from site cameras.' : 'None found by the cameras.'} />
+        <Kpi icon="summary" label="Cleared issues" value={items.closed_count} sub={`An issue clears only after the camera sees the area clean on ${items.clean_days_to_close} inspection days in a row.`} />
       </div>
       <div className="card" style={{ marginTop: 16 }}>
         <h2>Open issues</h2>

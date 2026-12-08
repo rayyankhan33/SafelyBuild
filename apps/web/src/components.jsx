@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fetchBlobUrl, pkr, pkrFull, shortDate, statusInfo, dateText } from './api.js';
+import Icon from './components/Icon.jsx';
+import { reducedMotion } from './motion.js';
 
 export function Badge({ status, labels }) {
   const { tone, label, icon } = statusInfo(status, labels);
   return <span className={`badge s-${tone}`}><i aria-hidden>{icon}</i>{label}</span>;
 }
 
-export function Kpi({ label, value, sub, badge, children }) {
+export function Kpi({ label, value, sub, badge, icon, children }) {
   return (
     <div className="card kpi">
-      <div className="label">{label}</div>
+      <div className="label">{icon && <span className="kpi-icon"><Icon name={icon} size={15} /></span>}{label}</div>
       <div className="value">{value}</div>
       {badge}
       {sub && <div className="sub" style={{ marginTop: 6 }}>{sub}</div>}
@@ -84,6 +86,7 @@ export function AuthImage({ mediaId, alt = '', children }) {
 
 // ------------------------------------------------------------------ charts
 const C = { plan: 'var(--series-1)', spent: 'var(--series-2)', earned: 'var(--series-3)' };
+const ANIM = { isAnimationActive: !reducedMotion(), animationDuration: 900, animationEasing: 'ease-out' };
 const AXIS = { stroke: 'var(--muted)', fontSize: 12, tickLine: false, axisLine: { stroke: 'var(--axis)' } };
 
 function ChartCard({ title, subtitle, legend, rows, columns, children, height = 260 }) {
@@ -140,9 +143,9 @@ export function MoneyChart({ series, bac }) {
           <YAxis tickFormatter={(v) => (v >= 1e7 ? `${(v / 1e7).toFixed(1)}cr` : `${(v / 1e5).toFixed(0)}L`)} {...AXIS} width={48} />
           <Tooltip content={<Tip fmt={fmt} />} cursor={{ stroke: 'var(--axis)' }} />
           {bac > 0 && <ReferenceLine y={bac} stroke="var(--axis)" strokeDasharray="4 4" label={{ value: 'Budget', fill: 'var(--muted)', fontSize: 12, position: 'insideTopLeft' }} />}
-          <Line dataKey="plan" name="Planned spend" stroke={C.plan} strokeWidth={2} dot={false} isAnimationActive={false} />
-          <Line dataKey="spent" name="Spent so far" stroke={C.spent} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
-          <Line dataKey="earned" name="Value of work completed" stroke={C.earned} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+          <Line dataKey="plan" name="Planned spend" stroke={C.plan} strokeWidth={2} dot={false} {...ANIM} />
+          <Line dataKey="spent" name="Spent so far" stroke={C.spent} strokeWidth={2} dot={false} connectNulls {...ANIM} />
+          <Line dataKey="earned" name="Value of work completed" stroke={C.earned} strokeWidth={2} dot={false} connectNulls {...ANIM} />
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -165,8 +168,8 @@ export function ProgressChart({ series, bac }) {
           <XAxis dataKey="date" tickFormatter={shortDate} {...AXIS} minTickGap={32} />
           <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} {...AXIS} width={44} />
           <Tooltip content={<Tip fmt={(v) => `${v}%`} />} cursor={{ stroke: 'var(--axis)' }} />
-          <Line dataKey="plan" name="Planned" stroke={C.plan} strokeWidth={2} dot={false} isAnimationActive={false} />
-          <Line dataKey="actual" name="Actual" stroke={C.earned} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+          <Line dataKey="plan" name="Planned" stroke={C.plan} strokeWidth={2} dot={false} {...ANIM} />
+          <Line dataKey="actual" name="Actual" stroke={C.earned} strokeWidth={2} dot={false} connectNulls {...ANIM} />
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -184,7 +187,7 @@ export function DailySpendChart({ series }) {
           <XAxis dataKey="date" tickFormatter={shortDate} {...AXIS} minTickGap={32} />
           <YAxis tickFormatter={(v) => `${(v / 1e5).toFixed(0)}L`} {...AXIS} width={44} />
           <Tooltip content={<Tip fmt={pkr} />} cursor={{ fill: 'var(--soft)' }} />
-          <Bar dataKey="spend" name="Spent" fill={C.spent} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="spend" name="Spent" fill={C.spent} radius={[4, 4, 0, 0]} {...ANIM} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -203,7 +206,7 @@ export function ProductivityChart({ series }) {
           <YAxis tickFormatter={(v) => `${v}%`} {...AXIS} width={44} domain={[0, (m) => Math.max(120, m)]} />
           <Tooltip content={<Tip fmt={(v) => `${v}%`} />} cursor={{ stroke: 'var(--axis)' }} />
           <ReferenceLine y={100} stroke="var(--axis)" strokeDasharray="4 4" />
-          <Area dataKey="productivity" name="Productivity" stroke={C.earned} fill={C.earned} fillOpacity={0.12} strokeWidth={2} dot={false} isAnimationActive={false} />
+          <Area dataKey="productivity" name="Productivity" stroke={C.earned} fill={C.earned} fillOpacity={0.12} strokeWidth={2} dot={false} {...ANIM} />
         </ComposedChart>
       </ResponsiveContainer>
     </ChartCard>

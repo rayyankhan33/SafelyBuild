@@ -10,6 +10,7 @@ import { a11yProblems, contrastReport, overflowProblems } from './quality-checks
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'SafelyBuild-Demo-1';
+const PICK = { admin: 'Admin', engineer: 'Engineer', investor: 'Investor' }; // the "Sign in as" choice on the sign-in form
 const EMAIL = { investor: 'investor@demo.safelybuild.test', engineer: 'engineer@demo.safelybuild.test', admin: 'admin@demo.safelybuild.test' };
 const BROWSERS = (process.env.E2E_BROWSERS ?? 'chromium').split(',').map((s) => s.trim());
 const pwPath = find('playwright');
@@ -20,6 +21,7 @@ before(async () => { try { assert.ok((await fetch(BASE)).ok); } catch { assert.f
 
 async function signIn(page, role) {
   await page.goto(`${BASE}/login`);
+  await page.getByRole('radio', { name: PICK[role] }).check();
   await page.getByLabel('Email').fill(EMAIL[role]); await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('heading', { name: 'Your projects' }).waitFor({ timeout: 15000 });
@@ -68,7 +70,11 @@ for (const name of BROWSERS) {
     it('the sign-in page works with the keyboard alone (Tab, type, Enter)', async () => {
       const ctx = await browser.newContext(); const page = await ctx.newPage();
       try {
-        await page.goto(`${BASE}/login`); await page.getByLabel('Email').focus();
+        await page.goto(`${BASE}/login`);
+        // "Sign in as": the role choice comes first and starts focused; arrow keys move between the roles
+        assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('type')), 'radio');
+        await page.keyboard.press('ArrowRight'); // Engineer -> Investor
+        await page.keyboard.press('Tab');
         await page.keyboard.type(EMAIL.investor); await page.keyboard.press('Tab'); await page.keyboard.type(PASSWORD); await page.keyboard.press('Enter');
         await page.getByRole('heading', { name: 'Your projects' }).waitFor({ timeout: 15000 });
       } finally { await ctx.close(); }

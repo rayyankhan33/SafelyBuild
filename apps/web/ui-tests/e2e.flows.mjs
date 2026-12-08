@@ -10,6 +10,7 @@ import { find } from './build.mjs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'SafelyBuild-Demo-1';
+const PICK = { admin: 'Admin', engineer: 'Engineer', investor: 'Investor' }; // the "Sign in as" choice on the sign-in form
 const EMAIL = { admin: 'admin@demo.safelybuild.test', engineer: 'engineer@demo.safelybuild.test' };
 const STAMP = Date.now().toString(36);
 const NEW_USER = { name: `E2E Tester ${STAMP}`, email: `e2e-${STAMP}@demo.safelybuild.test`, password: 'E2e-Password-1' };
@@ -33,6 +34,7 @@ async function session(role) {
   page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 500) problems.push(`server error ${r.status()} ${new URL(r.url()).pathname}`); });
   page.on('dialog', (d) => d.accept()); // the app asks "are you sure?" before deleting or locking
   await page.goto(`${BASE}/login`);
+  await page.getByRole('radio', { name: PICK[role] }).check();
   await page.getByLabel('Email').fill(EMAIL[role]);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();

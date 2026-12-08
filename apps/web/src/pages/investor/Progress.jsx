@@ -14,13 +14,13 @@ export default function Progress({ data, pid }) {
   return (
     <>
       <div className="grid cols-3">
-        <Kpi label="Complete" value={`${Math.round(h.percent_complete)}%`} sub={`Plan says ${Math.round(h.planned_percent)}% by now.`}>
+        <Kpi icon="progress" label="Complete" value={`${Math.round(h.percent_complete)}%`} sub={`Plan says ${Math.round(h.planned_percent)}% by now.`}>
           <div className="bar" style={{ marginTop: 8 }}><div style={{ width: `${h.percent_complete}%` }} /></div>
         </Kpi>
-        <Kpi label="Expected finish" value={s.forecast_end ? dateText(s.forecast_end) : '—'} badge={<Badge status={s.status} />} sub={`Planned ${dateText(s.planned_end)} · ${late}`} />
-        <Kpi label="Crew output" value={h.productivity.text.split('.')[0]} />
+        <Kpi icon="schedule" label="Expected finish" value={s.forecast_end ? dateText(s.forecast_end) : '—'} badge={<Badge status={s.status} />} sub={`Planned ${dateText(s.planned_end)} · ${late}`} />
+        <Kpi icon="crew" label="Crew output" value={h.productivity.text.split('.')[0]} />
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h2>In plain words</h2><p>{s.text}</p><p style={{ marginBottom: 0 }}>{h.productivity.text}</p></div>
+      <div className="card" style={{ marginTop: 16 }}><h2>In plain words</h2><p className="plain">{s.text}</p><p className="plain" style={{ marginBottom: 0 }}>{h.productivity.text}</p></div>
       <div className="grid cols-2" style={{ marginTop: 16 }}>
         <ProgressChart series={data.series} bac={h.budget.bac} />
         <ProductivityChart series={data.series} />

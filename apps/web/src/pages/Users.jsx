@@ -1,8 +1,10 @@
 // Administrator: manage accounts in the organisation (create, delete).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, session } from '../api.js';
 import { PageHead } from '../components.jsx';
+import Icon from '../components/Icon.jsx';
+import { useReveal } from '../motion.js';
 
 const ROLE = { admin: 'Administrator', engineer: 'Engineer (lead engineer)', investor: 'Investor' };
 
@@ -13,6 +15,8 @@ export default function Users() {
   const [note, setNote] = useState('');
   const [form, setForm] = useState({ full_name: '', email: '', password: '', role: 'engineer', pec_number: '' });
   const [formError, setFormError] = useState('');
+  const root = useRef(null);
+  useReveal(root, [users === null]);
 
   const load = useCallback(async () => {
     try { setUsers((await api('GET', '/users')).users); setError(''); } catch (e) { setError(e.message); }
@@ -33,13 +37,18 @@ export default function Users() {
   }
 
   return (
-    <>
-      <Link to="/" className="back">← All projects</Link>
+    <div ref={root}>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">All projects</Link><Icon name="chevron" size={14} /><span aria-current="page">Accounts</span></nav>
       <PageHead eyebrow="Administration" title="Accounts" lede="Administrators manage accounts and project access. They do not create projects: engineers do, and you are notified when they do.">
         {users && <span className="small muted">{users.length} account{users.length === 1 ? '' : 's'}</span>}
       </PageHead>
       {error && <div className="err" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
       {note && <div className="ok" role="status" style={{ marginBottom: 12 }}>{note}</div>}
+      {users && (
+        <div className="stat-strip">
+          {Object.entries(ROLE).map(([k, v]) => <div key={k}><b>{users.filter((u) => u.role === k).length}</b><span>{v.replace(/ \(.*\)/, '')}{users.filter((u) => u.role === k).length === 1 ? '' : 's'}</span></div>)}
+        </div>
+      )}
       <div className="card table-wrap">
         <table>
           <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>PEC no.</th><th /></tr></thead>
@@ -63,10 +72,10 @@ export default function Users() {
           <label className="field">Temporary password (8+ characters)<input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
           <label className="field">Role<select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           {form.role === 'engineer' && <label className="field">PEC number (optional)<input value={form.pec_number} onChange={(e) => setForm({ ...form, pec_number: e.target.value })} /></label>}
-          <button className="primary" style={{ alignSelf: 'end' }}>Create</button>
+          <button className="primary" style={{ alignSelf: 'end' }}><Icon name="plus" size={16} />Create</button>
         </div>
         {formError && <div className="err" role="alert" style={{ marginTop: 12 }}>{formError}</div>}
       </form>
-    </>
+    </div>
   );
 }

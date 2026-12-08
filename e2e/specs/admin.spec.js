@@ -58,6 +58,7 @@ test('accounts: create an account, it can sign in, then delete it; no delete but
   const ctx = await browser.newContext();
   const other = await ctx.newPage();
   await other.goto('/login');
+  await other.getByRole('radio', { name: 'Investor' }).check();
   await other.getByLabel('Email').fill(email);
   await other.getByLabel('Password').fill(password);
   await other.getByRole('button', { name: 'Sign in' }).click();

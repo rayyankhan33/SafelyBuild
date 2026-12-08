@@ -10,6 +10,7 @@ test('a signed-out visitor is sent to the login page', async ({ page }) => {
 
 test('a wrong password is refused and the user stays on the login page', async ({ page }) => {
   await page.goto('/login');
+  await page.getByRole('radio', { name: USERS.investor.pick }).check();
   await page.getByLabel('Email').fill(USERS.investor.email);
   await page.getByLabel('Password').fill(`${PASSWORD}-wrong`);
   await page.getByRole('button', { name: 'Sign in' }).click();

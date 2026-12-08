@@ -10,6 +10,7 @@ import { find } from './build.mjs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'SafelyBuild-Demo-1';
+const PICK = { admin: 'Admin', engineer: 'Engineer', investor: 'Investor' }; // the "Sign in as" choice on the sign-in form
 const ROLES = {
   investor: { email: 'investor@demo.safelybuild.test', tabs: ['Summary', 'Budget', 'Progress & schedule', 'Safety', 'Site photos'] },
   engineer: { email: 'engineer@demo.safelybuild.test', tabs: ['Overview', 'Design & estimate', 'Schedule', 'Crews & equipment', 'Evidence', 'Risk & safety', 'Test footage'] },
@@ -35,6 +36,7 @@ async function session(role) {
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 500) problems.push(`server error ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
   await page.goto(`${BASE}/login`);
+  await page.getByRole('radio', { name: PICK[role] }).check();
   await page.getByLabel('Email').fill(ROLES[role].email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();

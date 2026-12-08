@@ -260,6 +260,7 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
   it('wrong password: shows the server message as an alert, stays on the form, stores nothing', async () => {
     await mockApi({ 'POST /api/auth/login': [401, { error: { message: 'Invalid email or password' } }] });
     await mountApp('/login');
+    await page.getByRole('radio', { name: 'Investor' }).check();
     await page.getByLabel('Email').fill('a@b.com');
     await page.getByLabel('Password').fill('wrong');
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -270,6 +271,7 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
   it('while the request is pending the button is disabled and says "Signing in…"', async () => {
     await mockApi({ 'POST /api/auth/login': async (route) => { await new Promise((r) => setTimeout(r, 600)); await json(route, 401, { error: { message: 'no' } }); } });
     await mountApp('/login');
+    await page.getByRole('radio', { name: 'Investor' }).check();
     await page.getByLabel('Email').fill('a@b.com');
     await page.getByLabel('Password').fill('x');
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -281,6 +283,7 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
     await page.unroute('**/api/**');
     await page.route('**/api/**', (r) => r.abort());
     await mountApp('/login');
+    await page.getByRole('radio', { name: 'Investor' }).check();
     await page.getByLabel('Email').fill('a@b.com');
     await page.getByLabel('Password').fill('x');
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -289,6 +292,7 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
   it('good credentials: session saved, project list shown with the signed-in name and role', async () => {
     await mockApi({ 'POST /api/auth/login': [200, users.investor] });
     await mountApp('/login');
+    await page.getByRole('radio', { name: 'Investor' }).check();
     await page.getByLabel('Email').fill('ayesha@x.com');
     await page.getByLabel('Password').fill('right');
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -297,6 +301,29 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
     assert.equal(JSON.parse(await page.evaluate(() => sessionStorage.getItem('sb_session'))).token, 't-inv');
     assert.match(await text(), /Test Heights Block A/);
     assert.match(await text(), /33% complete/);
+  });
+  it('"Sign in as": without a choice nothing is sent and the form explains what to pick', async () => {
+    await page.evaluate(() => localStorage.removeItem('sb_last_role'));
+    await mockApi({ 'POST /api/auth/login': [200, users.investor] });
+    apiHits.length = 0;
+    await mountApp('/login');
+    assert.equal(await page.getByRole('radio', { checked: true }).count(), 0);
+    await page.getByLabel('Email').fill('ayesha@x.com');
+    await page.getByLabel('Password').fill('right');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('alert').filter({ hasText: /engineer, an investor or an admin/ }).waitFor();
+    assert.equal(apiHits.filter((k) => k === 'POST /api/auth/login').length, 0);
+  });
+  it('"Sign in as": a choice that does not match the account is refused and nothing is stored', async () => {
+    await mockApi({ 'POST /api/auth/login': [200, users.investor] });
+    await mountApp('/login');
+    await page.getByRole('radio', { name: 'Engineer' }).check();
+    await page.getByLabel('Email').fill('ayesha@x.com');
+    await page.getByLabel('Password').fill('right');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('alert').filter({ hasText: /investor account.*Choose "Investor"/ }).waitFor();
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('sb_session')), null);
+    assert.equal(await page.getByRole('heading', { name: 'Sign in' }).count(), 1);
   });
   it('sign out clears the session and returns to the sign-in page', async () => {
     await signIn('investor');

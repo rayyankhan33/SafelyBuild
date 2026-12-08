@@ -13,12 +13,12 @@ export default function Budget({ data }) {
   return (
     <>
       <div className="grid cols-4">
-        <Kpi label="Approved budget" value={pkr(b.bac)} />
-        <Kpi label="Spent so far" value={pkr(b.spent)} badge={<Badge status={b.status} />} sub={`${Math.round((b.spent / b.bac) * 100)}% of the budget`} />
-        <Kpi label="Value of work completed" value={pkr(b.earned_value)} sub="What the finished work was budgeted to cost." />
-        <Kpi label="Expected final cost" value={b.forecast_final ? pkr(b.forecast_final) : '—'} sub={b.forecast_final ? `Currently projected${range}.` : 'Not enough work done to project yet.'} />
+        <Kpi icon="budget" label="Approved budget" value={pkr(b.bac)} />
+        <Kpi icon="progress" label="Spent so far" value={pkr(b.spent)} badge={<Badge status={b.status} />} sub={`${Math.round((b.spent / b.bac) * 100)}% of the budget`} />
+        <Kpi icon="design" label="Value of work completed" value={pkr(b.earned_value)} sub="What the finished work was budgeted to cost." />
+        <Kpi icon="prices" label="Expected final cost" value={b.forecast_final ? pkr(b.forecast_final) : '—'} sub={b.forecast_final ? `Currently projected${range}.` : 'Not enough work done to project yet.'} />
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h2>In plain words</h2><p style={{ marginBottom: 0 }}>{b.text}</p></div>
+      <div className="card" style={{ marginTop: 16 }}><h2>In plain words</h2><p className="plain" style={{ marginBottom: 0 }}>{b.text}</p></div>
       <div className="grid cols-2" style={{ marginTop: 16 }}>
         <MoneyChart series={data.series} bac={b.bac} />
         <DailySpendChart series={data.series} />

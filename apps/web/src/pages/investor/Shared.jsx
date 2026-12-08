@@ -1,16 +1,4 @@
 // Pieces shared by the investor pages.
-import { dateText } from '../../api.js';
-import { PageHead } from '../../components.jsx';
-
-export function Header({ data }) {
-  const p = data.project;
-  return (
-    <>
-      {p.is_demo && <div className="note demo" style={{ marginBottom: 16 }}><div><b>Demo project.</b> The camera frames behind these figures are synthetic drawings made for demonstration.</div></div>}
-      <PageHead eyebrow="Investor report" title={p.name} meta={[p.location, `started ${dateText(p.start_date)}`, `updated ${dateText(data.as_of)}`]} />
-    </>
-  );
-}
 
 export const NotReady = ({ data }) => (
   <div className="card state">

@@ -1,7 +1,8 @@
 // Engineer's technical overview: variances, indices and the method behind them. The plain-language
 // story told to investors lives on the investor pages, not here.
 import CostBreakdown from '../../components/CostBreakdown.jsx';
-import { Badge, DailySpendChart, MoneyChart, ProductivityChart, ProgressChart } from '../../components.jsx';
+import { Badge, DailySpendChart, Kpi, MoneyChart, ProductivityChart, ProgressChart } from '../../components.jsx';
+import { dateText, pkr } from '../../api.js';
 
 export default function Overview({ data }) {
   if (!data.setup_complete) {
@@ -10,8 +11,17 @@ export default function Overview({ data }) {
   const h = data.headline;
   const m = data.metrics;
   const n = (v) => Number(v).toLocaleString('en-PK');
+  const pct = Math.round(h.percent_complete);
   return (
     <>
+      <div className="grid cols-4" style={{ marginBottom: 16 }}>
+        <Kpi icon="progress" label="Complete" value={`${pct}%`} sub={`Planned ${Math.round(h.planned_percent ?? 0)}% by now.`}>
+          <div className="bar" style={{ marginTop: 10 }} role="img" aria-label={`${pct} percent complete`}><div style={{ width: `${h.percent_complete}%` }} /></div>
+        </Kpi>
+        <Kpi icon="budget" label="Spent (AC)" value={pkr(m.ac)} badge={<Badge status={h.budget.status} />} sub={`of ${pkr(m.bac)} budget`} />
+        <Kpi icon="schedule" label="Forecast finish" value={h.schedule.forecast_end ? dateText(h.schedule.forecast_end) : '—'} badge={<Badge status={h.schedule.status} />} sub={`Planned ${dateText(h.schedule.planned_end)}`} />
+        <Kpi icon="safety" label="Safety" value={<Badge status={h.safety.status} />} sub={`${m.log_days} daily logs recorded`} />
+      </div>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>Technical status</h2>
         <div className="table-wrap">

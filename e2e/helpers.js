@@ -4,15 +4,16 @@ import { expect } from '@playwright/test';
 // Demo accounts created by the seed (apps/api/src/db/seed.js, docs/demo-accounts.md). Local demo only.
 export const PASSWORD = process.env.DEMO_PASSWORD || 'SafelyBuild-Demo-1';
 export const USERS = {
-  investor: { email: 'investor@demo.safelybuild.test', name: 'Bilal Chaudhry', role: 'Investor' },
-  engineer: { email: 'engineer@demo.safelybuild.test', name: 'Ayesha Malik', role: 'Site engineer' },
-  admin: { email: 'admin@demo.safelybuild.test', name: 'Demo Admin', role: 'Administrator' },
+  investor: { email: 'investor@demo.safelybuild.test', name: 'Bilal Chaudhry', role: 'Investor', pick: 'Investor' },
+  engineer: { email: 'engineer@demo.safelybuild.test', name: 'Ayesha Malik', role: 'Site engineer', pick: 'Engineer' },
+  admin: { email: 'admin@demo.safelybuild.test', name: 'Demo Admin', role: 'Administrator', pick: 'Admin' },
 };
 export const DEMO_PROJECT = 'Margalla Heights - Residential Block A';
 
 /** Sign in through the login form and wait for the project list. */
 export async function signIn(page, who) {
   await page.goto('/login');
+  await page.getByRole('radio', { name: USERS[who].pick }).check(); // "Sign in as"
   await page.getByLabel('Email').fill(USERS[who].email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
