@@ -302,17 +302,17 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
     assert.match(await text(), /Test Heights Block A/);
     assert.match(await text(), /33% complete/);
   });
-  it('"Sign in as": without a choice nothing is sent and the form explains what to pick', async () => {
-    await page.evaluate(() => localStorage.removeItem('sb_last_role'));
+  it('"Sign in as": email and password appear only after a choice', async () => {
     await mockApi({ 'POST /api/auth/login': [200, users.investor] });
-    apiHits.length = 0;
     await mountApp('/login');
     assert.equal(await page.getByRole('radio', { checked: true }).count(), 0);
-    await page.getByLabel('Email').fill('ayesha@x.com');
-    await page.getByLabel('Password').fill('right');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByRole('alert').filter({ hasText: /engineer, an investor or an admin/ }).waitFor();
-    assert.equal(apiHits.filter((k) => k === 'POST /api/auth/login').length, 0);
+    assert.equal(await page.getByLabel('Email').count(), 0);
+    assert.equal(await page.getByLabel('Password').count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Sign in' }).count(), 0);
+    await page.getByRole('radio', { name: 'Investor' }).check();
+    await page.getByLabel('Email').waitFor();
+    assert.equal(await page.getByLabel('Password').count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'Sign in' }).count(), 1);
   });
   it('"Sign in as": a choice that does not match the account is refused and nothing is stored', async () => {
     await mockApi({ 'POST /api/auth/login': [200, users.investor] });

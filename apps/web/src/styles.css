@@ -415,7 +415,7 @@ button.jump:hover > .icon-svg:last-child { transform: translateX(3px); color: va
 .role-pick legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .role-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .role-opt {
-  position: relative; display: grid; justify-items: center; gap: 5px; padding: 11px 6px 10px; cursor: pointer; text-align: center;
+  position: relative; display: grid; justify-items: center; gap: 8px; padding: 22px 6px 18px; cursor: pointer; text-align: center;
   border: 1px solid var(--border-strong); border-radius: 14px; background: #fff; color: var(--ink-2); font-size: 13.5px; font-weight: 500;
   transition: border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
 }
@@ -425,6 +425,8 @@ button.jump:hover > .icon-svg:last-child { transform: translateX(3px); color: va
 .role-opt.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--accent) inset; }
 .role-opt.on .icon-svg { color: var(--accent); }
 .role-opt:has(input:focus-visible) { box-shadow: var(--ring); }
+.role-pick.compact .role-opt { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 11px; }
+.auth-step2 { display: grid; gap: 14px; }
 
 .login-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; --lb-accent: #0a5cf5; }
 .lb-dots {

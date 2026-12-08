@@ -13,15 +13,13 @@ const PILLARS = [
 
 // [role, label shown on the choice, icon, how the account is named in messages]
 const ROLES = [['engineer', 'Engineer', 'design', 'an engineer'], ['investor', 'Investor', 'budget', 'an investor'], ['admin', 'Admin', 'access', 'an administrator']];
-const ROLE_KEY = 'sb_last_role';
-const lastRole = () => { try { const r = localStorage.getItem(ROLE_KEY); return ROLES.some(([k]) => k === r) ? r : ''; } catch { return ''; } };
-
 // The sign-in page is always light, whatever theme the app uses after sign-in.
-// The person first says which kind of account they are signing in with; the choice is checked against the
-// account's real role (the server's answer decides what they can see, the choice only guards against mix-ups).
+// Two steps: the person first says which kind of account they are signing in with, then the email and
+// password appear. The choice is checked against the account's real role (the server's answer decides what
+// they can see, the choice only guards against mix-ups).
 export default function Login() {
   const nav = useNavigate();
-  const [role, setRole] = useState(lastRole);
+  const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -36,6 +34,16 @@ export default function Login() {
     }, root.current);
     return () => ctx.revert();
   }, []);
+
+  // When the credential fields first appear, let them rise in gently.
+  const chosen = !!role;
+  useLayoutEffect(() => {
+    if (!chosen || !root.current || reducedMotion()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from('.auth-step2 > *', { opacity: 0, y: 10, duration: 0.45, ease: 'power2.out', stagger: 0.06, clearProps: 'opacity,transform' });
+    }, root.current);
+    return () => ctx.revert();
+  }, [chosen]);
 
   async function submit(e) {
     e.preventDefault();
@@ -52,7 +60,6 @@ export default function Login() {
           : `This account cannot sign in as ${label}.`);
         return;
       }
-      try { localStorage.setItem(ROLE_KEY, role); } catch { /* not remembered in private mode */ }
       session.set(s);
       nav('/');
     } catch (err) {
@@ -81,23 +88,27 @@ export default function Login() {
         <div className="auth-card">
           <div className="auth-mobile-brand"><Logo size={32} /><span>SafelyBuild</span></div>
           <h2>Sign in</h2>
-          <p className="muted" style={{ margin: 0 }}>Use the account your administrator gave you.</p>
+          <p className="muted" style={{ margin: 0 }}>{chosen ? 'Use the account your administrator gave you.' : 'First, choose how you are signing in.'}</p>
           <form onSubmit={submit} aria-busy={busy} className="auth-form">
-            <fieldset className="role-pick">
+            <fieldset className={chosen ? 'role-pick compact' : 'role-pick'}>
               <legend>Sign in as</legend>
               <div className="role-options">
                 {ROLES.map(([k, label, icon]) => (
                   <label key={k} className={role === k ? 'role-opt on' : 'role-opt'}>
-                    <input type="radio" name="role" value={k} checked={role === k} autoFocus={!role && k === ROLES[0][0]} onChange={() => { setRole(k); setError(''); }} />
-                    <Icon name={icon} size={18} /><span>{label}</span>
+                    <input type="radio" name="role" value={k} checked={role === k} autoFocus={k === ROLES[0][0]} onChange={() => { setRole(k); setError(''); }} />
+                    <Icon name={icon} size={chosen ? 16 : 22} /><span>{label}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
-            <label className="field">Email<input type="email" required autoFocus={!!role} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" /></label>
-            <label className="field">Password<input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-            {error && <div className="err" role="alert">{error}</div>}
-            <button className="primary" disabled={busy}>{busy ? 'Signing in…' : <>Sign in<Icon name="arrow" size={16} /></>}</button>
+            {chosen && (
+              <div className="auth-step2">
+                <label className="field">Email<input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" /></label>
+                <label className="field">Password<input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+                {error && <div className="err" role="alert">{error}</div>}
+                <button className="primary" disabled={busy}>{busy ? 'Signing in…' : <>Sign in<Icon name="arrow" size={16} /></>}</button>
+              </div>
+            )}
           </form>
         </div>
       </main>
