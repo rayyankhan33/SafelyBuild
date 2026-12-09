@@ -28,10 +28,17 @@ describe('phone-sized screen (375 px wide)', () => {
       assert.deepEqual(page.errors, []);
     });
   }
-  it('the sign-in page fits a phone and the buttons are tappable (at least 36 px high)', async () => {
+  it('the sign-in page fits a phone, before and after choosing a role, and the buttons are tappable (at least 36 px high)', async () => {
     const page = await h.page({}, { viewport: { width: 375, height: 700 } });
     await page.mountApp('/login');
     await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+    assert.deepEqual(await overflowProblems(page), []);
+    for (const r of ['Engineer', 'Investor', 'Admin']) {
+      const h = await page.getByRole('radio', { name: r }).evaluate((e) => (e.closest('label') ?? e).getBoundingClientRect().height);
+      assert.ok(h >= 36, `the "${r}" choice is ${h}px high`);
+    }
+    await page.getByRole('radio', { name: 'Investor' }).check();
+    await page.getByRole('button', { name: /sign in/i }).waitFor();
     assert.deepEqual(await overflowProblems(page), []);
     const hgt = await page.getByRole('button', { name: /sign in/i }).evaluate((e) => e.getBoundingClientRect().height);
     assert.ok(hgt >= 36, `sign-in button is ${hgt}px high`);

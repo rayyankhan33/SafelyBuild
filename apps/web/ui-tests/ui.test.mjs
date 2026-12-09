@@ -253,7 +253,7 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
   it('without a session every address goes to the sign-in page', async () => {
     for (const p of ['/', '/p/1', '/users', '/nonsense']) {
       await mountApp(p);
-      await page.getByLabel('Email').waitFor();
+      await page.getByRole('radio', { name: 'Investor' }).waitFor(); // the sign-in form starts with "Sign in as"
       await page.getByRole('heading', { name: 'Sign in' }).waitFor();
     }
   });
@@ -329,8 +329,24 @@ describe('sign-in and role routing (full app, in-memory router)', () => {
     await signIn('investor');
     await mountApp('/');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.getByLabel('Email').waitFor();
+    await page.getByRole('radio', { name: 'Investor' }).waitFor();
     assert.equal(await page.evaluate(() => sessionStorage.getItem('sb_session')), null);
+  });
+  it('sidebar: the workspace is named for the role, and the theme switch changes and remembers the theme', async () => {
+    const names = { investor: 'Investor portal', engineer: 'Engineering workspace', admin: 'Administration' };
+    for (const role of ['investor', 'engineer', 'admin']) {
+      await signIn(role);
+      await mountApp('/');
+      await page.getByRole('heading', { name: 'Your projects' }).waitFor();
+      assert.equal(await page.getByText(names[role], { exact: true }).count(), 1, `${role}: workspace name`);
+      assert.equal(await page.getByRole('navigation', { name: 'Main' }).count(), 1);
+    }
+    await page.evaluate(() => { try { localStorage.removeItem('sb_theme'); } catch { /* none */ } });
+    const before = await page.evaluate(() => document.documentElement.dataset.theme ?? null);
+    await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
+    const after = await page.evaluate(() => ({ attr: document.documentElement.dataset.theme, kept: localStorage.getItem('sb_theme') }));
+    assert.ok(['light', 'dark'].includes(after.attr) && after.attr !== before, `theme did not change: ${before} -> ${after.attr}`);
+    assert.equal(after.kept, after.attr, 'the choice is remembered on this device');
   });
   it('only an administrator sees the Accounts link; only an engineer can start a project', async () => {
     const seen = {};

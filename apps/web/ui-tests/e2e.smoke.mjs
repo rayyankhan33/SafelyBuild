@@ -96,9 +96,9 @@ for (const role of Object.keys(ROLES)) {
     it('signs out and the next page needs a sign-in', async () => {
       const { page } = s;
       await page.getByRole('button', { name: 'Sign out' }).click();
-      await page.getByLabel('Email').waitFor();
+      await page.getByRole('radio', { name: 'Investor' }).waitFor(); // the sign-in form starts with "Sign in as"
       await page.goto(`${BASE}/p/${projectId}`);
-      await page.getByLabel('Email').waitFor();
+      await page.getByRole('radio', { name: 'Investor' }).waitFor();
     });
 
     it('whole run: no page errors and no 5xx responses', () => assert.deepEqual(s.problems, []));

@@ -14,7 +14,7 @@ npm run test:ui                            # from the repo root (about 10 second
 The run prints a line `stand-ins: recharts=REAL|stub, react-router-dom=REAL|stub`. On a normal checkout both are
 real. (A stand-in is generated only when the package is not installed, e.g. on a machine without `npm install`.)
 
-## What is covered (37 tests)
+## What is covered (first round, 37 tests; the current total is in docs/test-plan.md)
 
 | Group | Tests | Requirement |
 |---|---|---|
